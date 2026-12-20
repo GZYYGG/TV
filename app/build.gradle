@@ -20,8 +20,10 @@ android {
         applicationId "com.fongmi.android.tv"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
-        versionCode 595
-        versionName "5.9.5"
+        versionCode 1
+        versionName "0.1.0"
+        buildConfigField "String", "DEFAULT_VOD_URL", "\"https://gzyygg.github.io/tvbox-gateway/dist/tvbox-fast.json\""
+        buildConfigField "String", "DEFAULT_LIVE_URL", "\"https://gzyygg.github.io/tvbox-gateway/dist/live.json\""
         manifestPlaceholders.runtimeCatalog = providers.gradleProperty('tvRuntimeCatalog').getOrElse('https://github.com/FongMi/Release/releases/download/module/catalog.json')
         javaCompileOptions {
             annotationProcessorOptions {
@@ -112,6 +114,7 @@ AbiApkPackaging.configure(project, SingleArtifact.APK.INSTANCE)
 dependencies {
     implementation fileTree(dir: "libs", include: ["*.aar"])
     implementation project(':catvod')
+    implementation "androidx.work:work-runtime:2.9.1"
     implementation libs.appcompat
     implementation libs.concurrent.futures
     implementation libs.lifecycle.service
