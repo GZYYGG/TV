@@ -25,6 +25,7 @@
     <color name="white_70">#B3FFFFFF</color>
     <color name="white_80">#CCFFFFFF</color>
     <color name="white_90">#E6FFFFFF</color>
-    <color name="splash_background">#141218</color>
+    <color name="splash_background">#0B1428</color>
+    <color name="brand_launcher_bg">#0B1428</color>
 
 </resources>
