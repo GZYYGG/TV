@@ -29,6 +29,16 @@ import com.github.catvod.utils.RuntimeModule;
 import com.google.gson.Gson;
 
 import java.io.IOException;
+import java.util.concurrent.TimeUnit;
+
+import androidx.work.Constraints;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
+
+import com.fongmi.android.tv.worker.SubscriptionWorker;
 
 public class App extends Application implements Application.ActivityLifecycleCallbacks, BdjRuntime.Provider {
 
@@ -105,6 +115,31 @@ public class App extends Application implements Application.ActivityLifecycleCal
         initRuntime();
         Notify.createChannel();
         registerActivityLifecycleCallbacks(this);
+        scheduleSubscription();
+    }
+
+    /**
+     * 订阅自动更新排期（M6）：周期 6 小时 + 安装后立即一次，仅联网时执行。
+     */
+    private void scheduleSubscription() {
+        try {
+            Constraints constraints = new Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build();
+            PeriodicWorkRequest periodic = new PeriodicWorkRequest.Builder(
+                    SubscriptionWorker.class, 6, TimeUnit.HOURS)
+                    .setConstraints(constraints)
+                    .setInitialDelay(10, TimeUnit.MINUTES)
+                    .build();
+            OneTimeWorkRequest once = new OneTimeWorkRequest.Builder(SubscriptionWorker.class)
+                    .setConstraints(constraints)
+                    .build();
+            WorkManager wm = WorkManager.getInstance(this);
+            wm.enqueueUniquePeriodicWork("tvbox-subscription", ExistingPeriodicWorkPolicy.KEEP, periodic);
+            wm.enqueue(once);
+        } catch (Throwable e) {
+            // 排期失败不能影响启动
+        }
     }
 
     private void initRuntime() {
